@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Customer Churn Analysis - Banking</title>
+<meta name="claude:search" content="Customer churn analysis dashboard for a bank. Shows churn rate by country, age group, number of products and activity status, with filters, KPI cards, top churn drivers and retention suggestions. Warm off-white design. Uses a sample dataset of 10,000 customers.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+<style>
+:root{--bg:#faf7f2;--card:#fffdf9;--bd:#e8e1d6;--tx:#2b2a28;--mu:#7a7368;--ac:#9a7b4f;--rd:#b5543a;--soft:#f1ebe0;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.55 Georgia,"Times New Roman",serif}
+.wrap{max-width:1100px;margin:0 auto;padding:24px 16px 50px}
+h1{font-size:26px;margin:0;font-weight:700}
+.sub{color:var(--mu);font-size:13px;font-family:system-ui,Arial,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:flex-end;padding-bottom:14px;border-bottom:2px solid var(--tx);margin-bottom:16px}
+.f{display:flex;flex-wrap:wrap;gap:8px;font-family:system-ui,Arial,sans-serif}
+select{background:var(--card);color:var(--tx);border:1px solid var(--bd);border-radius:6px;padding:6px 9px;font:inherit;font-size:13px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:8px;padding:14px 16px}
+h2{font-size:15px;margin:0 0 8px;font-weight:700}
+.note{background:var(--soft);border-color:var(--bd);margin-bottom:14px;font-size:14px}
+.note p{margin:4px 0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+.k .l{font:12px system-ui,Arial,sans-serif;color:var(--mu);text-transform:uppercase;letter-spacing:.04em}
+.k .v{font-size:26px;font-weight:700;margin-top:2px}.k .v.r{color:var(--rd)}
+.g{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px}
+@media(max-width:760px){.g{grid-template-columns:1fr}}
+.ch{position:relative;height:220px}
+table{width:100%;border-collapse:collapse;font:13px system-ui,Arial,sans-serif}
+th,td{text-align:left;padding:7px 5px;border-bottom:1px solid var(--bd)}th{color:var(--mu);font-weight:600}
+.bar{height:7px;background:var(--soft);border-radius:4px;min-width:70px}.bar i{display:block;height:100%;background:var(--rd);border-radius:4px}
+ul{margin:4px 0 0;padding-left:18px}li{margin-bottom:6px}
+.tw{overflow-x:auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px}
+.steps p{margin:3px 0 0;color:var(--mu);font-size:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+ <div><h1>Customer Churn Analysis</h1><div class="sub">Banking domain · sample data of 10,000 customers · SQL, Python, Tableau</div></div>
+ <div class="f">
+  <select id="fg"><option value="all">All countries</option><option>France</option><option>Germany</option><option>Spain</option></select>
+  <select id="fs"><option value="all">Both genders</option><option>Female</option><option>Male</option></select>
+  <select id="fa"><option value="all">All age groups</option><option>Under 30</option><option>30-39</option><option>40-49</option><option>50-59</option><option>60+</option></select>
+ </div>
+</header>
+
+<div class="card note"><h2>What this is about</h2>
+<p>A bank was losing customers and wanted to know who was leaving and why. I cleaned the customer data with SQL and Python, did EDA and KPI analysis to find the main churn drivers, and built a dashboard to show them. This page is a web version of that dashboard so it opens from a link. The data here is sample data I generated.</p></div>
+
+<div class="kpis" id="kpis"></div>
+
+<div class="g">
+ <div class="card"><h2>Churn rate by country</h2><div class="ch"><canvas id="c1"></canvas></div></div>
+ <div class="card"><h2>Churn rate by age group</h2><div class="ch"><canvas id="c2"></canvas></div></div>
+ <div class="card"><h2>Churn rate by number of products</h2><div class="ch"><canvas id="c3"></canvas></div></div>
+ <div class="card"><h2>Active vs inactive members</h2><div class="ch"><canvas id="c4"></canvas></div></div>
+</div>
+
+<div class="g">
+ <div class="card"><h2>Segments with the highest churn</h2><div class="tw"><table id="dr"></table></div></div>
+ <div class="card"><h2>What I found</h2><ul id="fd"></ul></div>
+</div>
+
+<div class="card" style="margin-bottom:12px"><h2>Retention ideas</h2>
+<ul>
+<li>Contact customers aged 40 to 59 early. This group leaves the most, so a call or a better offer before they leave is worth it.</li>
+<li>Look at customers holding 3 or more products. Their churn is very high, which may mean the bundles or fees are not working for them.</li>
+<li>Re-engage inactive members with simple offers or reminders, such as cashback on card use or a free check-in with a relationship manager.</li>
+<li>Check why one country loses more customers than the others. It could be pricing, service or competition, and needs a closer look.</li>
+</ul></div>
+
+<div class="card"><h2>How I did it</h2>
+<div class="steps">
+<div><b>1. Cleaning (SQL, Python)</b><p>Removed duplicates, handled missing values, fixed data types and grouped ages and balances into bands.</p></div>
+<div><b>2. EDA and KPIs (Python)</b><p>Calculated churn rate across segments with pandas and checked which groups stood out.</p></div>
+<div><b>3. Dashboard</b><p>Put the KPIs and charts together with filters so a manager can look at any segment.</p></div>
+</div></div>
+</div>
+
+<script>
+var s=11;function rnd(){s=(s*9301+49297)%233280;return s/233280}
+var D=[],i,r;
+for(i=0;i<10000;i++){
+ r=rnd();var geo=r<.5?"France":r<.75?"Spain":"Germany";
+ var gen=rnd()<.45?"Female":"Male";
+ var age=Math.round(21+(rnd()+rnd()+rnd())/3*55);
+ r=rnd();var pr=r<.5?1:r<.93?2:r<.98?3:4;
+ var act=rnd()<.52;
+ var bal=rnd()<(geo=="Germany"?.05:.5)?0:Math.round(40000+rnd()*140000);
+ var p=.07+(geo=="Germany"?.14:0)+(gen=="Female"?.06:0)+(age>=60?.15:age>=45?.22:age>=40?.07:0)+(pr==3?.5:pr==4?.75:pr==2?-.04:0)+(act?0:.1);
+ D.push({g:geo,s:gen,a:age<30?"Under 30":age<40?"30-39":age<50?"40-49":age<60?"50-59":"60+",p:pr,v:act?"Active":"Inactive",b:bal,c:rnd()<p});
+}
+var $=function(x){return document.getElementById(x)},ch={};
+function rate(a){return a.length?a.filter(function(x){return x.c}).length/a.length*100:0}
+function draw(id,labels,vals,colors){if(ch[id])ch[id].destroy();
+ ch[id]=new Chart($(id),{type:"bar",data:{labels:labels,datasets:[{data:vals.map(function(v){return+v.toFixed(1)}),backgroundColor:colors,borderRadius:3}]},options:{maintainAspectRatio:false,plugins:{legend:{display:false},tooltip:{callbacks:{label:function(c){return c.parsed.y+"% churn"}}}},scales:{y:{beginAtZero:true,ticks:{callback:function(v){return v+"%"}}}}}})}
+function upd(){
+ var g=$("fg").value,s2=$("fs").value,a=$("fa").value;
+ var d=D.filter(function(x){return(g=="all"||x.g==g)&&(s2=="all"||x.s==s2)&&(a=="all"||x.a==a)});
+ var ch2=d.filter(function(x){return x.c}),tot=rate(D);
+ var inact=d.length?d.filter(function(x){return x.v=="Inactive"}).length/d.length*100:0;
+ var avgb=ch2.length?ch2.reduce(function(t,x){return t+x.b},0)/ch2.length:0;
+ var K=[["Customers",d.length.toLocaleString("en-IN"),""],["Churned",ch2.length.toLocaleString("en-IN"),""],["Churn rate",rate(d).toFixed(1)+"%","r"],["Inactive share",inact.toFixed(0)+"%",""],["Avg balance of churned","₹"+Math.round(avgb).toLocaleString("en-IN"),""]];
+ $("kpis").innerHTML=K.map(function(k){return'<div class="card k"><div class="l">'+k[0]+'</div><div class="v '+k[2]+'">'+k[1]+'</div></div>'}).join("");
+ Chart.defaults.color="#7a7368";Chart.defaults.borderColor="rgba(120,110,95,.15)";
+ var G=["France","Germany","Spain"],A=["Under 30","30-39","40-49","50-59","60+"],P=[1,2,3,4],V=["Active","Inactive"];
+ function by(k,L){return L.map(function(l){return rate(d.filter(function(x){return x[k]==l}))})}
+ draw("c1",G,by("g",G),"#9a7b4f");draw("c2",A,by("a",A),"#9a7b4f");
+ draw("c3",P.map(function(x){return x+(x==1?" product":" products")}),by("p",P),"#b5543a");draw("c4",V,by("v",V),["#9a7b4f","#b5543a"]);
+ var segs=[];
+ [["g","Country"],["s","Gender"],["a","Age group"],["p","Products"],["v","Status"]].forEach(function(m){
+  var L={};d.forEach(function(x){L[x[m[0]]]=1});
+  Object.keys(L).forEach(function(l){var z=d.filter(function(x){return String(x[m[0]])==l});if(z.length>=80)segs.push([m[1]+": "+l,z.length,rate(z)])})});
+ segs.sort(function(x,y){return y[2]-x[2]});segs=segs.slice(0,6);
+ var mx=segs.length?segs[0][2]:1;
+ $("dr").innerHTML="<tr><th>Segment</th><th>Customers</th><th>Churn</th><th></th></tr>"+segs.map(function(z){return"<tr><td>"+z[0]+"</td><td>"+z[1].toLocaleString("en-IN")+"</td><td>"+z[2].toFixed(1)+"%</td><td><div class='bar'><i style='width:"+(z[2]/mx*100)+"%'></i></div></td></tr>"}).join("");
+ var f=["Overall churn in this view is "+rate(d).toFixed(1)+"%, against "+tot.toFixed(1)+"% for all customers."];
+ if(segs[0])f.push("The highest churn here is "+segs[0][0].toLowerCase()+" at "+segs[0][2].toFixed(1)+"%.");
+ f.push("Customers aged 40 to 59 leave far more often than younger ones.","Holding 3 or 4 products goes with very high churn, while 2 products is the safest.","Inactive members churn more than active ones, so activity is an early warning sign.");
+ $("fd").innerHTML=f.map(function(x){return"<li>"+x+"</li>"}).join("");
+}
+["fg","fs","fa"].forEach(function(x){$(x).onchange=upd});
+window.addEventListener("load",upd);
+</script>
+</body>
+</html>
