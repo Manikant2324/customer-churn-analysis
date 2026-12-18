@@ -17,4 +17,4 @@ Sample data of 10,000 customers generated for this project.
 SQL, Python (pandas), Tableau, Chart.js (for this web version)
 
 ## Live link
-https://yourusername.github.io/customer-churn-analysis/
+
